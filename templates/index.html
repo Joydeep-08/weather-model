@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tourism – Jharkhand</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #eef0f3; color: #1f2937; }
+
+    /* ── SPA page visibility ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #e9f9fb; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #94a8b8; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64798b; }
+
+    /* ── Hero animations ── */
+    @keyframes fade-slide-up {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-1 { animation: fade-slide-up 0.8s 0.2s both; }
+    .anim-2 { animation: fade-slide-up 0.8s 0.4s both; }
+    .anim-3 { animation: fade-slide-up 0.8s 0.6s both; }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<div class="flex items-center px-4 py-2 space-x-2 bg-white shadow-lg sticky top-0 z-50">
+  <button class="flex items-center space-x-2" onclick="showPage('home')">
+    <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M3.055 11H5a2 2 0 012 2v1a2 2 0 001.916 1.34l.222.666A2 2 0 0011 17h2a2 2 0 001.807-1.34l.222-.666A2 2 0 0117 15v-1a2 2 0 012-2h1.945"/>
+    </svg>
+    <span class="text-xl font-bold text-gray-800">Tourism</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     NAV
+══════════════════════════════════════════ -->
+<nav class="bg-white shadow-lg sticky top-[56px] z-40">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-14">
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center space-x-1 w-full justify-center flex-wrap gap-y-1">
+        <button onclick="showPage('home')"                class="nav-btn">Home</button>
+        <button onclick="showPage('tourism-destination')" class="nav-btn">Tourism</button>
+        <button onclick="showPage('map')"                 class="nav-btn">Map</button>
+        <button onclick="showPage('weather')"             class="nav-btn">Weather</button>
+        <button onclick="showPage('calendar')"            class="nav-btn">Calendar</button>
+        <button onclick="showPage('marketplace')"         class="nav-btn">Marketplace</button>
+        <button onclick="showPage('planner')"             class="nav-btn">Trip Planner</button>
+        <button onclick="showPage('toolkit')"             class="nav-btn">Sustainability</button>
+        <button onclick="showPage('content')"             class="nav-btn">Stories</button>
+        <button onclick="showPage('feedback')"            class="nav-btn">Feedback</button>
+        <button onclick="showPage('admin')"               class="nav-btn">Admin</button>
+      </div>
+      <!-- Hamburger -->
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Mobile dropdown -->
+  <div id="mobile-menu" class="hidden md:hidden px-2 pb-3 space-y-1">
+    <button onclick="showPage('home')"                class="mobile-nav-btn">Home</button>
+    <button onclick="showPage('tourism-destination')" class="mobile-nav-btn">Tourism</button>
+    <button onclick="showPage('map')"                 class="mobile-nav-btn">Map</button>
+    <button onclick="showPage('weather')"             class="mobile-nav-btn">Weather</button>
+    <button onclick="showPage('calendar')"            class="mobile-nav-btn">Calendar</button>
+    <button onclick="showPage('marketplace')"         class="mobile-nav-btn">Marketplace</button>
+    <button onclick="showPage('planner')"             class="mobile-nav-btn">Trip Planner</button>
+    <button onclick="showPage('toolkit')"             class="mobile-nav-btn">Sustainability</button>
+    <button onclick="showPage('content')"             class="mobile-nav-btn">Stories</button>
+    <button onclick="showPage('feedback')"            class="mobile-nav-btn">Feedback</button>
+    <button onclick="showPage('admin')"               class="mobile-nav-btn">Admin</button>
+  </div>
+</nav>
+
+<style>
+  .nav-btn        { @apply text-gray-600 hover:bg-gray-100 hover:text-gray-800 px-3 py-1.5 rounded-md text-sm font-medium transition-colors; }
+  .mobile-nav-btn { @apply block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100; }
+</style>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="container mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+
+  <!-- ─── 1. HOME ─────────────────────────── -->
+  <section id="home" class="page active">
+    <div class="relative overflow-hidden rounded-3xl shadow-xl" style="height:100vh;">
+      <div class="absolute inset-0 bg-cover bg-center"
+           style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');">
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+      </div>
+      <div class="relative z-10 flex flex-col items-center justify-center h-full text-center px-6 space-y-8">
+        <h1 class="text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg max-w-4xl anim-1">
+          Discover the <span class="text-green-400">Soul of Tourism</span>
+        </h1>
+        <p class="text-lg md:text-2xl text-green-100 max-w-lg drop-shadow-md anim-2">
+          Explore stunning eco-destinations and rich cultural heritage.
+        </p>
+        <button onclick="showPage('tourism-destination')"
+                class="anim-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-full py-4 px-10 shadow-lg transition-colors">
+          Start Your Adventure
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 2. TOURISM DESTINATIONS ─────────── -->
+  <section id="tourism-destination" class="page">
+    <h2 class="text-3xl font-bold mb-10 text-center">Tourism Destinations</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <div onclick="openDetailPage('hundru-falls')" class="dest-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Hundru_Falls%2C_Jharkhand%2C_India_4.jpg/1280px-Hundru_Falls%2C_Jharkhand%2C_India_4.jpg" alt="Hudru Falls" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Hudru Falls</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-blue-100 text-blue-800">Waterfalls</span>
+          <span class="tag bg-orange-100 text-orange-800">Trekking</span>
+          <span class="tag bg-purple-100 text-purple-800">Ranchi</span>
+        </div>
+      </div>
+
+      <div onclick="openDetailPage('parasnath-hills')" class="dest-card">
+        <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQv-yI_EZ8g9oZGSRWD3eBUB91fhtpyKv0a5BAQJAhpVEmtL1UBGJLTsz_SRGnnHppI_bxptNCOfW01Og3cSS13aU5i-PSHFdBLwYGXqw" alt="Parasnath Hills" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Parasnath Hills</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-yellow-100 text-yellow-800">Hills</span>
+          <span class="tag bg-indigo-100 text-indigo-800">Pilgrimage</span>
+        </div>
+      </div>
+
+      <div onclick="openDetailPage('betla-national-park')" class="dest-card">
+        <img src="https://site.outlookindia.com/traveller/wp-content/uploads/2017/06/jharkhand1_Betla-NP_FI.jpg" alt="Betla National Park" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Betla National Park</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-green-100 text-green-800">Wildlife</span>
+          <span class="tag bg-teal-100 text-teal-800">Forests</span>
+        </div>
+      </div>
+
+      <div onclick="openDetailPage('ranchi-lake')" class="dest-card">
+        <img src="https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2024/01/08/b081b8018be89e3a722644c21b991ad8_1000x1000.jpg" alt="Ranchi Lake" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Ranchi Lake</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-blue-100 text-blue-800">Lake</span>
+          <span class="tag bg-yellow-100 text-yellow-800">City</span>
+        </div>
+      </div>
+
+      <div onclick="openDetailPage('jonha-falls')" class="dest-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jonha_falls.jpg/960px-Jonha_falls.jpg" alt="Jonha Falls" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Jonha Falls</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-blue-100 text-blue-800">Waterfalls</span>
+          <span class="tag bg-purple-100 text-purple-800">Nature</span>
+        </div>
+      </div>
+
+      <div onclick="openDetailPage('rajrappa-temple')" class="dest-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Chhinnamastika_Temple_Rajrappa.jpg/1200px-Chhinnamastika_Temple_Rajrappa.jpg" alt="Rajrappa Temple" class="w-full h-48 object-cover rounded-lg"/>
+        <h3 class="text-xl font-semibold text-gray-900">Rajrappa Temple</h3>
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag bg-red-100 text-red-800">Temple</span>
+          <span class="tag bg-indigo-100 text-indigo-800">Pilgrimage</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <style>
+    .dest-card { @apply cursor-pointer bg-white rounded-xl shadow-lg hover:scale-105 transform transition p-6 space-y-4; }
+    .tag       { @apply text-xs px-2 py-0.5 rounded-full font-medium; }
+  </style>
+
+  <!-- ─── DETAIL PAGE ──────────────────────── -->
+  <section id="detail-page" class="page py-8">
+    <button onclick="showPage('tourism-destination')" class="text-indigo-600 underline mb-4 hover:text-indigo-800">&larr; Back to Destinations</button>
+    <h1 id="detail-title" class="text-3xl font-bold mb-4"></h1>
+    <div id="detail-images" class="flex space-x-4 overflow-x-auto mb-6 pb-2"></div>
+    <p id="detail-description" class="text-lg text-gray-700 max-w-3xl"></p>
+  </section>
+
+  <!-- ─── 3. MAP ────────────────────────────── -->
+  <section id="map" class="page py-8">
+    <h2 class="text-3xl font-bold mb-8 text-center">🌍 Interactive Map &amp; Search</h2>
+    <div class="flex justify-center mb-6">
+      <input id="cityInputMap" type="text" placeholder="Enter city or destination"
+             class="p-2 rounded-l-md border border-gray-300 w-1/2 max-w-md focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+      <button onclick="searchLocation()" class="p-2 bg-blue-600 text-white rounded-r-md hover:bg-blue-700 transition-colors">Search</button>
+    </div>
+    <div id="mapContainer" class="rounded-xl shadow-lg mx-auto" style="height:500px;width:90%;max-width:960px;"></div>
+    <p id="errorMap" class="text-red-600 mt-4 text-center"></p>
+  </section>
+
+  <!-- ─── 4. WEATHER ───────────────────────── -->
+  <section id="weather" class="page py-12">
+    <h2 class="text-3xl font-bold mb-10 text-center">🌤️ Weather Checker</h2>
+    <div class="max-w-xl mx-auto bg-white rounded-xl shadow-lg p-8">
+      <p class="text-sm text-gray-500 text-center mb-6">Enter a location to get current weather conditions.</p>
+      <div class="space-y-4">
+        <input type="text" id="weather-city" placeholder="e.g. Ranchi, Jharkhand"
+               class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+        <button onclick="fetchWeather()"
+                class="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors">
+          Get Weather
+        </button>
+      </div>
+      <div id="weather-result" class="mt-6 hidden">
+        <div class="grid grid-cols-2 gap-4" id="weather-cards"></div>
+      </div>
+      <p id="weather-error" class="text-red-600 mt-4 text-center hidden"></p>
+    </div>
+  </section>
+
+  <!-- ─── 5. CALENDAR ──────────────────────── -->
+  <section id="calendar" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Cultural Calendar</h2>
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Makar Sankranti -->
+        <div class="rounded-lg p-5 relative overflow-hidden group min-h-[220px]"
+             style="background-image:url('https://rudralife.com/blog/wp-content/uploads/2023/12/00-1-1600x900.jpg');background-size:cover;background-position:center;">
+          <div class="absolute inset-0 bg-black bg-opacity-40 group-hover:bg-opacity-50 transition-all duration-300"></div>
+          <div class="relative z-10 flex flex-col h-full justify-between py-5 px-4 text-white">
+            <div>
+              <span class="text-xs font-semibold bg-pink-600 bg-opacity-90 px-3 py-1 rounded-full inline-block mb-3">January</span>
+              <h3 class="text-xl font-bold mb-2">Makar Sankranti</h3>
+              <p class="text-green-100 text-sm leading-relaxed">A festival celebrating the harvest and sun's movement into Capricorn — traditional songs, dances, and kite flying.</p>
+            </div>
+            <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+          </div>
+        </div>
+
+        <!-- Sarhul -->
+        <div class="bg-gray-100 rounded-lg p-5">
+          <span class="text-xs font-semibold text-indigo-600">March – April</span>
+          <h3 class="text-xl font-bold mt-2 text-gray-800">Sarhul Festival</h3>
+          <p class="mt-2 text-gray-600 text-sm">A major tribal festival celebrating the arrival of spring. The Sal trees are worshiped as a sign of respect for nature.</p>
+          <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+        </div>
+
+        <!-- Jitia -->
+        <div class="bg-gray-100 rounded-lg p-5">
+          <span class="text-xs font-semibold text-teal-600">May – June</span>
+          <h3 class="text-xl font-bold mt-2 text-gray-800">Jitia Festival</h3>
+          <p class="mt-2 text-gray-600 text-sm">Mothers fast and pray for the safety of their children, celebrated with ritual songs and dances.</p>
+          <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+        </div>
+
+        <!-- Karam -->
+        <div class="bg-gray-100 rounded-lg p-5">
+          <span class="text-xs font-semibold text-green-600">August – September</span>
+          <h3 class="text-xl font-bold mt-2 text-gray-800">Karam Festival</h3>
+          <p class="mt-2 text-gray-600 text-sm">Celebrated to invoke the Karam Devta (god of fate), marked by singing, dancing, and planting a Karam tree branch.</p>
+          <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+        </div>
+
+        <!-- Sohrai -->
+        <div class="bg-gray-100 rounded-lg p-5">
+          <span class="text-xs font-semibold text-orange-600">October – November</span>
+          <h3 class="text-xl font-bold mt-2 text-gray-800">Sohrai Festival</h3>
+          <p class="mt-2 text-gray-600 text-sm">A harvest festival where tribal people paint their houses with beautiful murals and worship livestock.</p>
+          <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+        </div>
+
+        <!-- Karma Puja -->
+        <div class="bg-gray-100 rounded-lg p-5">
+          <span class="text-xs font-semibold text-red-600">December</span>
+          <h3 class="text-xl font-bold mt-2 text-gray-800">Karma Puja</h3>
+          <p class="mt-2 text-gray-600 text-sm">A festival to worship the Karma tree — traditional dances and music around the tree, symbolizing youth and vitality.</p>
+          <button onclick="openModal('booking-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book a Village Tour</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 6. MARKETPLACE ───────────────────── -->
+  <section id="marketplace" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Local Experiences Marketplace</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <img class="w-full h-48 object-cover" src="https://placehold.co/600x400/D1D5DB/1F2937?text=Dokra+Artisan+Workshop" alt="Dokra Art">
+        <div class="p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold text-gray-900">Dokra Artisan Workshop</h3>
+            <span class="text-sm font-medium text-green-600">$50/person</span>
+          </div>
+          <p class="mt-2 text-gray-600 text-sm">Learn the ancient art of Dokra metal casting directly from a local artisan. All materials provided.</p>
+          <button onclick="openModal('marketplace-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book Now</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <img class="w-full h-48 object-cover" src="https://placehold.co/600x400/D1D5DB/1F2937?text=Sustainable+Homestay" alt="Homestay">
+        <div class="p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold text-gray-900">Sustainable Homestay</h3>
+            <span class="text-sm font-medium text-green-600">$30/night</span>
+          </div>
+          <p class="mt-2 text-gray-600 text-sm">Stay in a traditional mud house, enjoy home-cooked meals, and learn about sustainable living.</p>
+          <button onclick="marketplace-modal" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book Now</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <img class="w-full h-48 object-cover" src="https://placehold.co/600x400/D1D5DB/1F2937?text=Licensed+Local+Guide" alt="Guide">
+        <div class="p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold text-gray-900">Licensed Local Guide</h3>
+            <span class="text-sm font-medium text-green-600">$40/day</span>
+          </div>
+          <p class="mt-2 text-gray-600 text-sm">Explore hidden trails with a certified guide from the local community.</p>
+          <button onclick="openModal('marketplace-modal')" class="mt-4 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Book Now</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── 7. TRIP PLANNER ──────────────────── -->
+  <section id="planner" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Trip Planner &amp; Itineraries</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+
+      <!-- Pre-built itineraries -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Pre-Built Itineraries</h3>
+        <div class="space-y-4">
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <h4 class="text-lg font-medium text-gray-800">The Cultural Trail (3 Days)</h4>
+            <p class="text-gray-600 text-sm">Explore Ranchi, visit tribal villages, and witness traditional art forms.</p>
+            <button onclick="copyToClipboard('cultural-itinerary')" class="mt-2 text-indigo-600 hover:text-indigo-800 font-medium">Copy Itinerary</button>
+          </div>
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <h4 class="text-lg font-medium text-gray-800">Eco-Adventure Circuit (5 Days)</h4>
+            <p class="text-gray-600 text-sm">Betla National Park, Hundru Falls, and trekking in the hills.</p>
+            <button onclick="copyToClipboard('eco-itinerary')" class="mt-2 text-indigo-600 hover:text-indigo-800 font-medium">Copy Itinerary</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom trip form -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Create Your Own Trip</h3>
+        <form onsubmit="handleFormSubmit(event,'Trip Planner')" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Trip Name</label>
+            <input type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Start Date</label>
+            <input type="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Destinations</label>
+            <textarea rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="e.g. Ranchi, Parasnath, Betla" required></textarea>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Create Trip</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── ML Rain Prediction ── -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+      <h3 class="text-2xl font-semibold text-gray-800 mb-2 text-center">🌦️ ML Rain Prediction</h3>
+      <p class="text-sm text-gray-500 text-center mb-6">Enter your destination and travel dates — we'll fetch the weather and predict rain automatically.</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Destination / City</label>
+          <input type="text" id="ml-location" placeholder="e.g. Ranchi" value="Ranchi"
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+            <input type="date" id="ml-from-date"
+                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+            <input type="date" id="ml-to-date"
+                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          </div>
+        </div>
+        <button onclick="smartPredictRain()"
+                class="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-lg">
+          🔍 Fetch Weather &amp; Predict Rain
+        </button>
+      </div>
+      <!-- Result -->
+      <div id="ml-result" class="mt-6 hidden">
+        <h4 id="ml-title" class="text-xl font-bold text-gray-800 mb-4"></h4>
+        <div id="ml-forecast-container" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 8. SUSTAINABILITY ────────────────── -->
+  <section id="toolkit" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Sustainability Toolkit</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Leave No Trace Tips</h3>
+        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+          <li>Plan ahead and prepare.</li>
+          <li>Travel and camp on durable surfaces.</li>
+          <li>Dispose of waste properly.</li>
+          <li>Leave what you find.</li>
+          <li>Minimize campfire impacts.</li>
+          <li>Respect wildlife.</li>
+          <li>Be considerate of other visitors.</li>
+        </ul>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Site Carrying Capacity</h3>
+        <div class="relative w-48 h-48 rounded-full bg-gray-200 flex flex-col items-center justify-center">
+          <div class="text-5xl font-bold text-green-600">75%</div>
+          <p class="text-gray-500 text-sm">Current Occupancy</p>
+        </div>
+        <p class="mt-4 text-gray-600 text-sm">This indicator helps manage tourist flow to reduce environmental stress.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 9. STORIES ───────────────────────── -->
+  <section id="content" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Content &amp; Storytelling</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <div class="h-48 bg-gray-200 flex items-center justify-center">
+          <svg class="h-16 w-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+        <div class="p-4">
+          <h3 class="text-xl font-semibold">Short Documentary: Tribes of Jharkhand</h3>
+          <p class="mt-2 text-gray-600 text-sm">A short film about the culture and traditions of the Munda and Santhal tribes.</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <img class="w-full h-48 object-cover" src="https://placehold.co/600x400/D1D5DB/1F2937?text=Artisan+Profile" alt="Artisan Profile">
+        <div class="p-4">
+          <h3 class="text-xl font-semibold">Artisan Profile: Basanti Devi</h3>
+          <p class="mt-2 text-gray-600 text-sm">Meet a local artisan preserving traditional Sohrai and Khovar art forms.</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:scale-105 transform transition">
+        <div class="h-48 bg-gray-200 flex items-center justify-center">
+          <svg class="h-16 w-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+          </svg>
+        </div>
+        <div class="p-4">
+          <h3 class="text-xl font-semibold">Photo Gallery: Nature &amp; People</h3>
+          <p class="mt-2 text-gray-600 text-sm">Browse stunning visuals of Jharkhand's landscapes and vibrant communities.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 10. FEEDBACK ─────────────────────── -->
+  <section id="feedback" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Feedback &amp; Reporting</h2>
+    <div class="bg-white rounded-xl shadow-lg p-8 max-w-2xl mx-auto">
+      <form onsubmit="handleFormSubmit(event,'Feedback')" class="space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Leave a Review</label>
+          <textarea rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Share your experience..." required></textarea>
+        </div>
+        <button type="submit" class="w-full bg-green-600 text-white rounded-lg py-2 font-medium hover:bg-green-700 transition-colors">Submit Review</button>
+      </form>
+      <div class="mt-8 pt-6 border-t border-gray-200">
+        <h3 class="text-xl font-semibold text-gray-800">Report an Issue</h3>
+        <p class="mt-2 text-gray-600 text-sm">Report litter, safety hazards, or other environmental impacts.</p>
+        <button onclick="handleFakeSubmit('Impact Report')"
+                class="mt-4 w-full bg-red-600 text-white rounded-lg py-2 font-medium hover:bg-red-700 transition-colors">
+          Submit Geo-tagged Impact Report
+        </button>
+        <p class="mt-2 text-xs text-gray-500 text-center">Prototype only — a real app would use your device location.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 11. ADMIN ────────────────────────── -->
+  <section id="admin" class="page py-12">
+    <h2 class="text-3xl font-bold text-center mb-10">Admin Dashboard</h2>
+    <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-8">
+        <div class="bg-indigo-100 p-6 rounded-lg">
+          <h4 class="text-4xl font-bold text-indigo-600">12,500</h4>
+          <p class="mt-1 text-gray-600 font-medium">Monthly Footfall</p>
+        </div>
+        <div class="bg-purple-100 p-6 rounded-lg">
+          <h4 class="text-4xl font-bold text-purple-600">850</h4>
+          <p class="mt-1 text-gray-600 font-medium">Total Bookings</p>
+        </div>
+        <div class="bg-green-100 p-6 rounded-lg">
+          <h4 class="text-4xl font-bold text-green-600">42</h4>
+          <p class="mt-1 text-gray-600 font-medium">New Reports</p>
+        </div>
+      </div>
+      <h3 class="text-2xl font-semibold text-gray-800 mb-4">Recent Bookings</h3>
+      <div class="overflow-x-auto rounded-lg">
+        <table class="min-w-full bg-white border border-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Booking ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Service</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr>
+              <td class="px-6 py-4 text-sm font-medium text-gray-900">#JH2024-001</td>
+              <td class="px-6 py-4 text-sm text-gray-600">Homestay (Ranchi)</td>
+              <td class="px-6 py-4 text-sm text-gray-600">Jane Doe</td>
+              <td class="px-6 py-4 text-sm text-gray-600">$90</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 text-sm font-medium text-gray-900">#JH2024-002</td>
+              <td class="px-6 py-4 text-sm text-gray-600">Dokra Workshop</td>
+              <td class="px-6 py-4 text-sm text-gray-600">John Smith</td>
+              <td class="px-6 py-4 text-sm text-gray-600">$50</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- Success Modal -->
+<div id="success-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+  <div class="bg-white rounded-xl shadow-lg p-8 max-w-sm mx-4 text-center">
+    <svg class="mx-auto h-16 w-16 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <h3 class="mt-4 text-xl font-semibold text-gray-900" id="success-modal-title">Success!</h3>
+    <p class="mt-2 text-gray-600" id="success-modal-message">Your action was completed successfully.</p>
+    <button onclick="closeModal('success-modal')" class="mt-6 w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">OK</button>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div id="booking-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+  <div class="bg-white rounded-xl shadow-lg p-8 max-w-md w-full mx-4">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-2xl font-bold text-gray-900">Book Experience</h3>
+      <button onclick="closeModal('booking-modal')" class="text-gray-400 hover:text-gray-600">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form onsubmit="handleFormSubmit(event,'Booking')" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Your Name</label>
+        <input type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Email Address</label>
+        <input type="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Date</label>
+        <input type="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<!-- Marketplace Modal -->
+<div id="marketplace-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+  <div class="bg-white rounded-xl shadow-lg p-8 max-w-md w-full mx-4">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-2xl font-bold text-gray-900">Book This Experience</h3>
+      <button onclick="closeModal('marketplace-modal')" class="text-gray-400 hover:text-gray-600">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form onsubmit="handleFormSubmit(event,'Marketplace Booking')" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Your Name</label>
+        <input type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Email Address</label>
+        <input type="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Preferred Date</label>
+        <input type="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Number of Participants</label>
+        <input type="number" min="1" max="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required/>
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 transition-colors">Confirm Booking</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS — single consolidated block
+══════════════════════════════════════════ -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+/* ──────────────────────────────────────────
+   SPA NAVIGATION
+────────────────────────────────────────── */
+let map, marker;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById(id);
+  if (page) page.classList.add('active');
+  window.scrollTo(0, 0);
+  document.getElementById('mobile-menu').classList.add('hidden');
+
+  // Fix Leaflet map size when switching to map page
+  if (id === 'map' && map) {
+    setTimeout(() => map.invalidateSize(), 300);
+  }
+}
+
+// Mobile menu toggle
+document.getElementById('mobile-menu-button').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+});
+
+/* ──────────────────────────────────────────
+   MAP
+────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  map = L.map('mapContainer').setView([23.5, 85.33], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+});
+
+async function searchLocation() {
+  const city    = document.getElementById('cityInputMap').value.trim();
+  const errorEl = document.getElementById('errorMap');
+  errorEl.textContent = '';
+  if (!city) { errorEl.textContent = '⚠️ Please enter a location'; return; }
+  try {
+    const res  = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`);
+    const data = await res.json();
+    if (!data.length) { errorEl.textContent = '❌ Location not found'; return; }
+    const lat = parseFloat(data[0].lat);
+    const lon = parseFloat(data[0].lon);
+    map.setView([lat, lon], 12);
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lon]).addTo(map).bindPopup(`<b>${city}</b>`).openPopup();
+  } catch {
+    errorEl.textContent = '❌ Error fetching location';
+  }
+}
+
+/* ──────────────────────────────────────────
+   WEATHER (Open-Meteo — free, no API key)
+────────────────────────────────────────── */
+async function fetchWeather() {
+  const city    = document.getElementById('weather-city').value.trim();
+  const resultEl = document.getElementById('weather-result');
+  const cardsEl  = document.getElementById('weather-cards');
+  const errorEl  = document.getElementById('weather-error');
+  errorEl.classList.add('hidden');
+  resultEl.classList.add('hidden');
+  if (!city) { errorEl.textContent = '⚠️ Please enter a city'; errorEl.classList.remove('hidden'); return; }
+
+  try {
+    // Geocode
+    const geoRes  = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`);
+    const geoData = await geoRes.json();
+    if (!geoData.length) throw new Error('City not found');
+    const lat = parseFloat(geoData[0].lat);
+    const lon = parseFloat(geoData[0].lon);
+
+    // Weather
+    const wRes  = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=relativehumidity_2m,precipitation_probability`);
+    const wData = await wRes.json();
+    const cw    = wData.current_weather;
+
+    const cards = [
+      { label: 'Temperature', value: cw.temperature + '°C', ok: cw.temperature < 38 },
+      { label: 'Wind Speed',  value: cw.windspeed + ' km/h', ok: cw.windspeed < 50 },
+      { label: 'Weather Code', value: '☁️ Code ' + cw.weathercode, ok: cw.weathercode < 60 },
+      { label: 'Location',    value: city, ok: true },
+    ];
+
+    cardsEl.innerHTML = '';
+    cards.forEach(c => {
+      const cls = c.ok
+        ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
+        : 'bg-orange-100 border-orange-300 text-orange-800';
+      cardsEl.innerHTML += `
+        <div class="p-4 border rounded-lg ${cls}">
+          <strong class="block text-sm font-semibold mb-1">${c.label}</strong>
+          <div class="text-lg font-bold">${c.value}</div>
+          <div class="text-sm mt-1">${c.ok ? '✅ Normal' : '⚠️ High'}</div>
+        </div>`;
+    });
+    resultEl.classList.remove('hidden');
+  } catch (e) {
+    errorEl.textContent = '❌ ' + e.message;
+    errorEl.classList.remove('hidden');
+  }
+}
+
+/* ──────────────────────────────────────────
+   ML RAIN PREDICTION — auto fetch by city + dates
+────────────────────────────────────────── */
+async function smartPredictRain() {
+  const location  = document.getElementById('ml-location').value.trim();
+  const fromDate  = document.getElementById('ml-from-date').value;
+  const toDate    = document.getElementById('ml-to-date').value;
+
+  if (!location) { alert('Please enter a city name'); return; }
+  if (!fromDate)  { alert('Please select a From date'); return; }
+  if (!toDate)    { alert('Please select a To date'); return; }
+  if (toDate < fromDate) { alert('To date must be after From date'); return; }
+
+  const resultDiv = document.getElementById('ml-result');
+  const titleEl   = document.getElementById('ml-title');
+  const container = document.getElementById('ml-forecast-container');
+
+  titleEl.textContent = `${location} — Fetching weather data…`;
+  container.innerHTML = '<div class="col-span-full text-center py-6 text-gray-400 animate-pulse">🔍 Fetching real weather data for your dates…</div>';
+  resultDiv.classList.remove('hidden');
+
+  try {
+    // Step 1: Geocode the city
+    const geoRes  = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`);
+    const geoData = await geoRes.json();
+    if (!geoData.length) throw new Error(`City "${location}" not found`);
+    const lat = parseFloat(geoData[0].lat);
+    const lon = parseFloat(geoData[0].lon);
+
+    // Step 2: Pick the right API — historical for past, forecast for next 16 days
+    const today      = new Date().toISOString().split('T')[0];
+    const maxFuture  = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+    let apiUrl, clampWarning = false;
+
+    if (toDate <= today) {
+      // Past dates — use historical archive
+      apiUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}`
+             + `&daily=temperature_2m_max,temperature_2m_min,windspeed_10m_max,cloudcover_mean`
+             + `&hourly=relativehumidity_2m,pressure_msl`
+             + `&start_date=${fromDate}&end_date=${toDate}&timezone=auto`;
+    } else {
+      // Future — clamp to 16-day forecast limit
+      const clampedFrom = fromDate < today ? today : fromDate;
+      const clampedTo   = toDate > maxFuture ? maxFuture : toDate;
+      if (toDate > maxFuture) {
+        clampWarning = true;
+        titleEl.textContent = `${location} — ⚠️ Showing up to ${clampedTo} (16-day forecast limit)`;
+      }
+      apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+             + `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max,cloudcover_mean`
+             + `&hourly=relativehumidity_2m,pressure_msl`
+             + `&start_date=${clampedFrom}&end_date=${clampedTo}&timezone=auto`;
+    }
+
+    const wRes  = await fetch(apiUrl);
+    const wData = await wRes.json();
+
+    if (!wData.daily || !wData.daily.time.length)
+      throw new Error('No weather data returned. For future dates use within next 16 days; for past dates any date works.');
+
+    const days       = wData.daily.time;
+    const maxTemps   = wData.daily.temperature_2m_max;
+    const minTemps   = wData.daily.temperature_2m_min;
+    const windSpeeds = wData.daily.windspeed_10m_max;
+    const cloudCovers= wData.daily.cloudcover_mean;
+
+    // Average humidity & pressure from hourly (first 24 values = day 1, etc.)
+    const hourlyHumidity = wData.hourly.relativehumidity_2m;
+    const hourlyPressure = wData.hourly.pressure_msl;
+
+    // Step 3: For each day, call Flask ML model and render a card
+    titleEl.textContent = `${location} — Rain Forecast (${fromDate} → ${toDate})`;
+    container.innerHTML = '';
+
+    for (let i = 0; i < days.length; i++) {
+      const avgHumidity = hourlyHumidity.slice(i * 24, i * 24 + 24).reduce((a, b) => a + b, 0) / 24;
+      const avgPressure = hourlyPressure.slice(i * 24, i * 24 + 24).reduce((a, b) => a + b, 0) / 24;
+
+      const fields = {
+        MinTemp:    minTemps[i]   ?? 20,
+        MaxTemp:    maxTemps[i]   ?? 30,
+        Humidity:   Math.round(avgHumidity),
+        Pressure:   Math.round(avgPressure),
+        WindSpeed:  windSpeeds[i] ?? 15,
+        CloudCover: cloudCovers[i] ?? 30,
+      };
+
+      // Call your Flask ML model
+      let prediction = null, rainPct = null, confidence = null;
+      try {
+        const mlRes  = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fields),
+        });
+        const mlData = await mlRes.json();
+        prediction   = mlData.prediction;
+        rainPct      = mlData.rain_probability;
+        confidence   = mlData.confidence;
+      } catch {
+        prediction = null;
+      }
+
+      const isRain   = prediction === 1;
+      const dateLabel = new Date(days[i] + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
+
+      const cls  = prediction === null ? 'bg-gray-100 border-gray-300 text-gray-700'
+                 : isRain ? 'bg-orange-100 border-orange-400 text-orange-800'
+                 : 'bg-emerald-100 border-emerald-400 text-emerald-800';
+
+      const div = document.createElement('div');
+      div.className = `p-4 border-2 rounded-xl ${cls} shadow-sm`;
+      div.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wide mb-1 opacity-70">${dateLabel}</div>
+        <div class="text-2xl mb-1">${prediction === null ? '❓' : isRain ? '🌧️' : '☀️'}</div>
+        <div class="font-bold text-sm">${prediction === null ? 'ML server offline' : isRain ? 'Rain Expected' : 'No Rain'}</div>
+        ${rainPct !== null ? `<div class="text-xs mt-1">Rain prob: <strong>${rainPct}%</strong></div>` : ''}
+        ${confidence !== null ? `<div class="text-xs">Confidence: <strong>${confidence}%</strong></div>` : ''}
+        <div class="text-xs mt-2 opacity-60">${fields.MinTemp}° – ${fields.MaxTemp}°C · 💨${fields.WindSpeed} km/h</div>
+      `;
+      container.appendChild(div);
+    }
+
+  } catch (err) {
+    container.innerHTML = `
+      <div class="col-span-full p-4 border rounded-lg bg-red-100 border-red-300 text-red-800 text-center">
+        <strong>❌ Error: ${err.message}</strong><br>
+        <span class="text-sm">Check the city name or your internet connection.</span>
+      </div>`;
+  }
+}
+
+/* ──────────────────────────────────────────
+   DESTINATION DETAILS
+────────────────────────────────────────── */
+const destinationsData = {
+  'hundru-falls': {
+    title: 'Hudru Falls',
+    description: 'A spectacular waterfall near Ranchi, surrounded by lush greenery with excellent trekking trails. Best visited during the monsoon season when the falls are at full flow.',
+    images: [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Hundru_Falls%2C_Jharkhand%2C_India_4.jpg/1280px-Hundru_Falls%2C_Jharkhand%2C_India_4.jpg',
+    ],
+  },
+  'parasnath-hills': {
+    title: 'Parasnath Hills',
+    description: 'Major pilgrimage site for Jains, offering serene landscapes with multiple temples atop the hill and panoramic views of the surrounding forests.',
+    images: [
+      'https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQv-yI_EZ8g9oZGSRWD3eBUB91fhtpyKv0a5BAQJAhpVEmtL1UBGJLTsz_SRGnnHppI_bxptNCOfW01Og3cSS13aU5i-PSHFdBLwYGXqw',
+    ],
+  },
+  'betla-national-park': {
+    title: 'Betla National Park',
+    description: 'A revered wildlife sanctuary hosting diverse flora and fauna including elephants, tigers, and leopards, along with historic forts inside the park.',
+    images: [
+      'https://site.outlookindia.com/traveller/wp-content/uploads/2017/06/jharkhand1_Betla-NP_FI.jpg',
+    ],
+  },
+  'ranchi-lake': {
+    title: 'Ranchi Lake',
+    description: 'A tranquil urban lake with boating facilities and scenic surroundings — perfect for relaxation right within Ranchi city.',
+    images: [
+      'https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2024/01/08/b081b8018be89e3a722644c21b991ad8_1000x1000.jpg',
+    ],
+  },
+  'jonha-falls': {
+    title: 'Jonha Falls',
+    description: 'A beautiful cascading waterfall on the outskirts of Ranchi offering a peaceful escape amidst nature, also known as Gautamdhara Falls.',
+    images: [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jonha_falls.jpg/960px-Jonha_falls.jpg',
+    ],
+  },
+  'rajrappa-temple': {
+    title: 'Rajrappa Temple',
+    description: 'A famous pilgrimage temple situated at the confluence of rivers Damodar and Bhairavi, known for its deep spiritual significance and scenic riverside location.',
+    images: [
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Chhinnamastika_Temple_Rajrappa.jpg/1200px-Chhinnamastika_Temple_Rajrappa.jpg',
+    ],
+  },
+};
+
+function openDetailPage(id) {
+  const data = destinationsData[id];
+  if (!data) return;
+  document.getElementById('detail-title').textContent       = data.title;
+  document.getElementById('detail-description').textContent = data.description;
+  const imagesEl = document.getElementById('detail-images');
+  imagesEl.innerHTML = '';
+  data.images.forEach(src => {
+    const img = document.createElement('img');
+    img.src       = src;
+    img.alt       = data.title;
+    img.className = 'h-64 rounded-lg shadow-md flex-shrink-0 object-cover';
+    imagesEl.appendChild(img);
+  });
+  showPage('detail-page');
+}
+
+/* ──────────────────────────────────────────
+   MODALS
+────────────────────────────────────────── */
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+/* ──────────────────────────────────────────
+   FORMS
+────────────────────────────────────────── */
+function handleFormSubmit(event, formType) {
+  event.preventDefault();
+  document.getElementById('success-modal-title').textContent   = `${formType} Submitted!`;
+  document.getElementById('success-modal-message').textContent = `Thank you! This would be processed by the backend.`;
+  // Close any open booking / marketplace modal first
+  closeModal('booking-modal');
+  closeModal('marketplace-modal');
+  openModal('success-modal');
+  setTimeout(() => { if (event.target && event.target.reset) event.target.reset(); }, 500);
+}
+
+function handleFakeSubmit(label) {
+  document.getElementById('success-modal-title').textContent   = `${label} Submitted!`;
+  document.getElementById('success-modal-message').textContent = `Your report has been received. Thank you!`;
+  openModal('success-modal');
+}
+
+/* ──────────────────────────────────────────
+   ITINERARY COPY
+────────────────────────────────────────── */
+const itineraries = {
+  'cultural-itinerary': `Day 1: Arrive in Ranchi, visit local markets and Jagannath Temple.\nDay 2: Village tour — Sohrai/Khovar art and tribal culture.\nDay 3: Tribal museum visit and departure.`,
+  'eco-itinerary':      `Day 1: Arrive and transfer to Betla National Park. Evening safari.\nDay 2: Morning safari, hike to Betla Fort.\nDay 3: Travel to Hundru Falls, scenic views.\nDay 4: Trekking near Hundru, village visit.\nDay 5: Departure from Ranchi.`,
+};
+
+function copyToClipboard(id) {
+  const text = itineraries[id];
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('success-modal-title').textContent   = 'Copied to Clipboard!';
+    document.getElementById('success-modal-message').textContent = 'The itinerary has been copied to your clipboard.';
+    openModal('success-modal');
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    document.getElementById('success-modal-title').textContent   = 'Copied!';
+    document.getElementById('success-modal-message').textContent = 'Itinerary copied to clipboard.';
+    openModal('success-modal');
+  });
+}
+</script>
+
+</body>
+</html>
